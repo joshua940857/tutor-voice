@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>語音測試｜Unit 6 英文家教</title>
+<style>
+  body{font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;margin:0;background:#f5f7fa;color:#1d2b3a}
+  header{background:#2e5f8a;color:#fff;padding:14px 18px}
+  header h1{margin:0;font-size:20px}
+  header p{margin:4px 0 0;font-size:13px;opacity:.9}
+  main{max-width:720px;margin:0 auto;padding:14px}
+  .card{background:#fff;border-radius:12px;padding:16px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  h2{font-size:17px;margin:0 0 8px}
+  button{font-size:17px;padding:12px 18px;border-radius:10px;border:0;background:#2e5f8a;color:#fff;margin:4px 6px 4px 0}
+  button.sec{background:#e3ebf3;color:#2e5f8a}
+  button.rec{background:#c0392b}
+  button:disabled{opacity:.5}
+  .res{margin-top:8px;font-size:15px;line-height:1.6}
+  .ok{color:#1e8449;font-weight:600}.bad{color:#c0392b;font-weight:600}.mid{color:#b9770e;font-weight:600}
+  .target{font-size:22px;font-weight:600;margin:8px 0;line-height:1.5}
+  .w-ok{color:#1e8449}.w-miss{color:#c0392b;text-decoration:underline}
+  .heard{font-size:18px;background:#f0f4f8;border-radius:8px;padding:8px;min-height:28px;margin-top:6px}
+  select{font-size:16px;padding:6px}
+  pre{white-space:pre-wrap;font-size:12px;background:#f0f4f8;padding:8px;border-radius:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎤 Unit 6 英文家教：語音測試</h1>
+  <p>這是測試頁，只在這台 iPad 上執行，不會存任何紀錄，也不會連到 AI。</p>
+</header>
+<main>
+
+<div class="card">
+  <h2>① 麥克風能不能開</h2>
+  <button id="bMic">測試麥克風</button>
+  <div class="res" id="rMic">按下按鈕後，iPad 應該會問要不要允許麥克風，請按「允許」。</div>
+</div>
+
+<div class="card">
+  <h2>② 聽得懂英文嗎（語音辨識）</h2>
+  <div>
+    句子：<select id="sel"></select>
+    <button class="sec" id="bSay">🔊 先聽一次</button>
+  </div>
+  <div class="target" id="target"></div>
+  <button id="bRec">🎙️ 按一下開始說</button>
+  <div class="heard" id="heard"></div>
+  <div class="res" id="rRec">按「開始說」後唸上面的句子，唸完停一下，它會自己結束。</div>
+</div>
+
+<div class="card">
+  <h2>③ AI 回話朗讀</h2>
+  <button class="sec" id="bTts">🔊 播放範例回話</button>
+  <div class="res" id="rTts"></div>
+</div>
+
+<div class="card">
+  <h2>測試結果</h2>
+  <p class="res">每一句都試過後，按下面按鈕複製結果，貼回給 Claude 就好。</p>
+  <button id="bCopy">📋 複製測試結果</button>
+  <pre id="log"></pre>
+</div>
+
+</main>
+<script>
+const SENTS = [
+  "There are some elephants over there.",
+  "Is there a monkey under the tree?",
+  "Are there any tigers in Africa?",
+  "No, there aren't.",
+  "There is a zebra next to the lion.",
+  "How many bears are there in the zoo?"
+];
+const $ = id => document.getElementById(id);
+const log = [];
+function L(s){ log.push(new Date().toTimeString().slice(0,8)+' '+s); $('log').textContent = log.join('\n'); }
+
+L('裝置：' + navigator.userAgent);
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+L('語音辨識功能：' + (SR ? '有' : '沒有'));
+L('朗讀功能：' + ('speechSynthesis' in window ? '有' : '沒有'));
+L('麥克風功能：' + (navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? '有' : '沒有'));
+
+SENTS.forEach((s,i)=>{ const o=document.createElement('option'); o.value=i; o.textContent=(i+1)+'. '+s.slice(0,24)+(s.length>24?'…':''); $('sel').appendChild(o); });
+function cur(){ return SENTS[+$('sel').value]; }
+function showTarget(marks){
+  const words = cur().split(' ');
+  $('target').innerHTML = words.map((w,i)=> marks ? '<span class="'+(marks[i]?'w-ok':'w-miss')+'">'+w+'</span>' : w).join(' ');
+}
+$('sel').onchange = ()=>{ showTarget(); $('heard').textContent=''; };
+showTarget();
+
+function speak(text){
+  return new Promise(res=>{
+    try{
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang='en-US'; u.rate=0.9;
+      const v = speechSynthesis.getVoices().find(v=>/en-US/i.test(v.lang));
+      if(v) u.voice=v;
+      u.onend=()=>res(true); u.onerror=e=>res(false);
+      speechSynthesis.speak(u);
+    }catch(e){ res(false); }
+  });
+}
+$('bSay').onclick = ()=> speak(cur());
+
+$('bMic').onclick = async ()=>{
+  const t0 = performance.now();
+  try{
+    const st = await navigator.mediaDevices.getUserMedia({audio:true});
+    const ms = Math.round(performance.now()-t0);
+    st.getTracks().forEach(t=>t.stop());
+    $('rMic').innerHTML = '<span class="ok">✓ 麥克風可以用</span>（'+ms+' 毫秒）';
+    L('麥克風：可以用，'+ms+' 毫秒');
+  }catch(e){
+    const ms = Math.round(performance.now()-t0);
+    $('rMic').innerHTML = '<span class="bad">✗ 麥克風打不開</span>：'+e.name+'（'+ms+' 毫秒）。如果剛才按了「不允許」，到 iPad 設定裡的瀏覽器把麥克風打開再試。';
+    L('麥克風：失敗 '+e.name+' '+e.message+'，'+ms+' 毫秒');
+  }
+};
+
+const norm = s => s.toLowerCase().replace(/[’']/g,"'").replace(/[^a-z' ]/g,' ').split(/\s+/).filter(Boolean);
+function compare(target, heard){
+  const t = norm(target), h = norm(heard), used = new Array(h.length).fill(false);
+  const marks = t.map(w=>{ const j = h.findIndex((x,k)=>!used[k] && (x===w || x.replace(/'/g,'')===w.replace(/'/g,''))); if(j>=0){used[j]=true; return true;} return false; });
+  return marks;
+}
+
+let rec = null, listening = false;
+$('bRec').onclick = ()=>{
+  if(!SR){ $('rRec').innerHTML='<span class="bad">✗ 這個瀏覽器沒有語音辨識功能</span>，請改用 Safari 開這個網址再試。'; L('辨識：瀏覽器沒有這個功能'); return; }
+  if(listening){ rec && rec.stop(); return; }
+  rec = new SR();
+  rec.lang = 'en-US'; rec.interimResults = true; rec.maxAlternatives = 1; rec.continuous = false;
+  let finalText = '', t0 = performance.now(), gotAny = false;
+  rec.onstart = ()=>{ listening=true; $('bRec').textContent='⏹️ 說完了'; $('bRec').className='rec'; $('heard').textContent='（聽你說…）'; };
+  rec.onresult = e=>{
+    gotAny = true; let txt='';
+    for(let i=0;i<e.results.length;i++){ txt += e.results[i][0].transcript; if(e.results[i].isFinal) finalText = txt; }
+    $('heard').textContent = txt;
+  };
+  rec.onerror = e=>{ $('rRec').innerHTML='<span class="bad">✗ 辨識出錯</span>：'+e.error; L('辨識：錯誤 '+e.error+'（句 '+(+$('sel').value+1)+'）'); };
+  rec.onend = ()=>{
+    listening=false; $('bRec').textContent='🎙️ 按一下開始說'; $('bRec').className='';
+    const heard = finalText || $('heard').textContent.replace('（聽你說…）','');
+    const secs = ((performance.now()-t0)/1000).toFixed(1);
+    if(!gotAny || !heard.trim()){ if(!$('rRec').textContent.includes('出錯')) $('rRec').innerHTML='<span class="mid">沒有聽到聲音</span>，再按一次試試。'; L('辨識：沒聽到（句 '+(+$('sel').value+1)+'）'); return; }
+    const marks = compare(cur(), heard), n = marks.filter(Boolean).length, pct = Math.round(n*100/marks.length);
+    showTarget(marks);
+    const cls = pct>=90?'ok':pct>=60?'mid':'bad';
+    $('rRec').innerHTML = '<span class="'+cls+'">對到 '+n+'／'+marks.length+' 個字（'+pct+'%）</span>，紅色底線是沒聽到的字。';
+    L('辨識 句'+(+$('sel').value+1)+'：'+pct+'%｜聽到「'+heard.trim()+'」｜'+secs+' 秒');
+  };
+  try{ rec.start(); }catch(e){ $('rRec').innerHTML='<span class="bad">✗ 無法開始</span>：'+e.message; L('辨識：無法開始 '+e.message); }
+};
+
+$('bTts').onclick = async ()=>{
+  const ok = await speak("Great job! You used 'There are' correctly. Now, are there any lions in the zoo?");
+  $('rTts').innerHTML = ok ? '<span class="ok">✓ 有聽到朗讀嗎？</span>聽到就代表 AI 回話可以唸出來。' : '<span class="bad">✗ 朗讀失敗</span>';
+  L('朗讀：'+(ok?'播放完成':'失敗'));
+};
+
+$('bCopy').onclick = async ()=>{
+  const txt = log.join('\n');
+  try{ await navigator.clipboard.writeText(txt); $('bCopy').textContent='✓ 已複製，貼回給 Claude'; }
+  catch(e){ const r=document.createRange(); r.selectNodeContents($('log')); const s=getSelection(); s.removeAllRanges(); s.addRange(r); $('bCopy').textContent='已選取，請按「拷貝」'; }
+};
+</script>
+</body>
+</html>
