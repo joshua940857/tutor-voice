@@ -2,171 +2,269 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>語音測試｜Unit 6 英文家教</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>英文語音測試</title>
 <style>
-  body{font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;margin:0;background:#f5f7fa;color:#1d2b3a}
-  header{background:#2e5f8a;color:#fff;padding:14px 18px}
-  header h1{margin:0;font-size:20px}
-  header p{margin:4px 0 0;font-size:13px;opacity:.9}
-  main{max-width:720px;margin:0 auto;padding:14px}
-  .card{background:#fff;border-radius:12px;padding:16px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-  h2{font-size:17px;margin:0 0 8px}
-  button{font-size:17px;padding:12px 18px;border-radius:10px;border:0;background:#2e5f8a;color:#fff;margin:4px 6px 4px 0}
-  button.sec{background:#e3ebf3;color:#2e5f8a}
-  button.rec{background:#c0392b}
-  button:disabled{opacity:.5}
-  .res{margin-top:8px;font-size:15px;line-height:1.6}
-  .ok{color:#1e8449;font-weight:600}.bad{color:#c0392b;font-weight:600}.mid{color:#b9770e;font-weight:600}
-  .target{font-size:22px;font-weight:600;margin:8px 0;line-height:1.5}
-  .w-ok{color:#1e8449}.w-miss{color:#c0392b;text-decoration:underline}
-  .heard{font-size:18px;background:#f0f4f8;border-radius:8px;padding:8px;min-height:28px;margin-top:6px}
-  select{font-size:16px;padding:6px}
-  pre{white-space:pre-wrap;font-size:12px;background:#f0f4f8;padding:8px;border-radius:8px}
+  :root {
+    --bg: #f6f5f1; --card: #fff; --ink: #1f2328; --muted: #6b7078;
+    --line: #e3e1da; --accent: #2f6f5e; --accent-soft: #e4efeb;
+    --ok: #2f7d32; --bad: #b3261e; --warn: #9a6700;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#16181b; --card:#1f2226; --ink:#e8e6e1; --muted:#9aa0a6;
+            --line:#30343a; --accent:#6cc2a8; --accent-soft:#22332e;
+            --ok:#7bc97f; --bad:#f2867d; --warn:#e3b341; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font: 17px/1.55 -apple-system, "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+         -webkit-text-size-adjust:100%; }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 18px 60px; }
+  h1 { font-size: 26px; margin: 4px 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:16px;
+            padding:18px; margin-bottom:16px; }
+  h2 { font-size: 18px; margin: 0 0 12px; display:flex; align-items:center; gap:8px; }
+  .step { display:inline-grid; place-items:center; width:26px; height:26px; border-radius:50%;
+          background:var(--accent); color:#fff; font-size:14px; }
+  button { font: inherit; border:0; border-radius:12px; padding:12px 18px; min-height:48px;
+           background:var(--accent); color:#fff; cursor:pointer; touch-action:manipulation; }
+  button.ghost { background:var(--accent-soft); color:var(--accent); }
+  button:disabled { opacity:.45; cursor:default; }
+  button.rec { background:var(--bad); }
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .meter { flex:1; min-width:160px; height:14px; background:var(--accent-soft); border-radius:7px; overflow:hidden; }
+  .meter > i { display:block; height:100%; width:0; background:var(--accent); transition:width 60ms linear; }
+  .note { color:var(--muted); font-size:15px; margin:10px 0 0; }
+  .status { font-size:15px; margin-top:10px; min-height:1.5em; }
+  .ok { color:var(--ok); } .bad { color:var(--bad); } .warn { color:var(--warn); }
+  select, textarea, input[type=range] { font: inherit; }
+  select, textarea { width:100%; border:1px solid var(--line); border-radius:12px; padding:10px 12px;
+                     background:var(--bg); color:var(--ink); }
+  textarea { min-height:70px; resize:vertical; font-size:20px; }
+  label.lbl { display:block; font-size:14px; color:var(--muted); margin:12px 0 6px; }
+  .heard { font-size:22px; min-height:1.6em; padding:12px 14px; border-radius:12px;
+           background:var(--bg); border:1px dashed var(--line); margin-top:12px; }
+  .heard .interim { color:var(--muted); }
+  .words { font-size:22px; line-height:1.9; margin-top:12px; }
+  .words span { padding:2px 6px; border-radius:6px; margin-right:4px; }
+  .words .hit { background:color-mix(in srgb, var(--ok) 18%, transparent); color:var(--ok); }
+  .words .miss { background:color-mix(in srgb, var(--bad) 15%, transparent); color:var(--bad);
+                 text-decoration: underline wavy; }
+  .score { font-size:28px; font-weight:700; }
+  .checks { list-style:none; padding:0; margin:0; font-size:15px; }
+  .checks li { padding:4px 0; }
+  footer { color:var(--muted); font-size:13px; text-align:center; margin-top:20px; }
 </style>
 </head>
 <body>
-<header>
-  <h1>🎤 Unit 6 英文家教：語音測試</h1>
-  <p>這是測試頁，只在這台 iPad 上執行，不會存任何紀錄，也不會連到 AI。</p>
-</header>
 <main>
+  <h1>英文語音測試</h1>
+  <p class="sub">測試 iPad 的麥克風、英文語音辨識和朗讀。不需要帳號，也不會存任何紀錄。</p>
 
-<div class="card">
-  <h2>① 麥克風能不能開</h2>
-  <button id="bMic">測試麥克風</button>
-  <div class="res" id="rMic">按下按鈕後，iPad 應該會問要不要允許麥克風，請按「允許」。</div>
-</div>
+  <section>
+    <h2><span class="step">1</span>麥克風</h2>
+    <div class="row">
+      <button id="micBtn">開啟麥克風</button>
+      <div class="meter" aria-label="音量"><i id="level"></i></div>
+    </div>
+    <p class="note">按下後 Safari 會問要不要允許使用麥克風，請選「允許」。對著 iPad 說話，綠色條會跟著跳。</p>
+    <div class="status" id="micStatus"></div>
+  </section>
 
-<div class="card">
-  <h2>② 聽得懂英文嗎（語音辨識）</h2>
-  <div>
-    句子：<select id="sel"></select>
-    <button class="sec" id="bSay">🔊 先聽一次</button>
-  </div>
-  <div class="target" id="target"></div>
-  <button id="bRec">🎙️ 按一下開始說</button>
-  <div class="heard" id="heard"></div>
-  <div class="res" id="rRec">按「開始說」後唸上面的句子，唸完停一下，它會自己結束。</div>
-</div>
+  <section>
+    <h2><span class="step">2</span>選一句英文</h2>
+    <select id="preset">
+      <option>Good morning, how are you today?</option>
+      <option>I would like a glass of water, please.</option>
+      <option>The weather is very nice this afternoon.</option>
+      <option>Can you tell me where the library is?</option>
+      <option>My favorite subject at school is science.</option>
+      <option>She sells seashells by the seashore.</option>
+    </select>
+    <label class="lbl" for="target">也可以自己改這一句</label>
+    <textarea id="target">Good morning, how are you today?</textarea>
+  </section>
 
-<div class="card">
-  <h2>③ AI 回話朗讀</h2>
-  <button class="sec" id="bTts">🔊 播放範例回話</button>
-  <div class="res" id="rTts"></div>
-</div>
+  <section>
+    <h2><span class="step">3</span>聽它唸</h2>
+    <div class="row">
+      <button id="speakBtn">▶ 唸給我聽</button>
+      <button id="slowBtn" class="ghost">慢速唸</button>
+    </div>
+    <label class="lbl" for="voice">聲音</label>
+    <select id="voice"></select>
+    <div class="status" id="ttsStatus"></div>
+  </section>
 
-<div class="card">
-  <h2>測試結果</h2>
-  <p class="res">每一句都試過後，按下面按鈕複製結果，貼回給 Claude 就好。</p>
-  <button id="bCopy">📋 複製測試結果</button>
-  <pre id="log"></pre>
-</div>
+  <section>
+    <h2><span class="step">4</span>換你說</h2>
+    <div class="row">
+      <button id="recBtn">🎤 開始說</button>
+    </div>
+    <p class="note">按下後把上面的句子唸一次，說完停一下，它會自動結束。</p>
+    <div class="heard" id="heard" aria-live="polite"></div>
+    <div class="words" id="words"></div>
+    <div class="status" id="recStatus"></div>
+  </section>
 
+  <section>
+    <h2>這台裝置支援嗎？</h2>
+    <ul class="checks" id="checks"></ul>
+  </section>
+
+  <footer>語音辨識由裝置的瀏覽器（Safari 會用 Apple 的語音服務）處理，本頁不保存任何內容。</footer>
 </main>
+
 <script>
-const SENTS = [
-  "There are some elephants over there.",
-  "Is there a monkey under the tree?",
-  "Are there any tigers in Africa?",
-  "No, there aren't.",
-  "There is a zebra next to the lion.",
-  "How many bears are there in the zoo?"
-];
 const $ = id => document.getElementById(id);
-const log = [];
-function L(s){ log.push(new Date().toTimeString().slice(0,8)+' '+s); $('log').textContent = log.join('\n'); }
-
-L('裝置：' + navigator.userAgent);
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-L('語音辨識功能：' + (SR ? '有' : '沒有'));
-L('朗讀功能：' + ('speechSynthesis' in window ? '有' : '沒有'));
-L('麥克風功能：' + (navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? '有' : '沒有'));
+const hasTTS = 'speechSynthesis' in window;
+const hasMic = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 
-SENTS.forEach((s,i)=>{ const o=document.createElement('option'); o.value=i; o.textContent=(i+1)+'. '+s.slice(0,24)+(s.length>24?'…':''); $('sel').appendChild(o); });
-function cur(){ return SENTS[+$('sel').value]; }
-function showTarget(marks){
-  const words = cur().split(' ');
-  $('target').innerHTML = words.map((w,i)=> marks ? '<span class="'+(marks[i]?'w-ok':'w-miss')+'">'+w+'</span>' : w).join(' ');
+/* ---------- support checks ---------- */
+function renderChecks() {
+  const items = [
+    [window.isSecureContext, '安全連線（https）', '需要用 https 網址開啟'],
+    [hasMic, '可以使用麥克風', '這個瀏覽器不能使用麥克風'],
+    [!!SR, '可以做語音辨識', '這個瀏覽器不支援語音辨識，iPad 請用 Safari（iPadOS 14.5 以上）'],
+    [hasTTS, '可以朗讀句子', '這個瀏覽器不支援朗讀'],
+  ];
+  $('checks').innerHTML = items.map(([ok, yes, no]) =>
+    `<li class="${ok ? 'ok' : 'bad'}">${ok ? '✓ ' + yes : '✗ ' + no}</li>`).join('');
 }
-$('sel').onchange = ()=>{ showTarget(); $('heard').textContent=''; };
-showTarget();
+renderChecks();
 
-function speak(text){
-  return new Promise(res=>{
-    try{
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang='en-US'; u.rate=0.9;
-      const v = speechSynthesis.getVoices().find(v=>/en-US/i.test(v.lang));
-      if(v) u.voice=v;
-      u.onend=()=>res(true); u.onerror=e=>res(false);
-      speechSynthesis.speak(u);
-    }catch(e){ res(false); }
-  });
-}
-$('bSay').onclick = ()=> speak(cur());
-
-$('bMic').onclick = async ()=>{
-  const t0 = performance.now();
-  try{
-    const st = await navigator.mediaDevices.getUserMedia({audio:true});
-    const ms = Math.round(performance.now()-t0);
-    st.getTracks().forEach(t=>t.stop());
-    $('rMic').innerHTML = '<span class="ok">✓ 麥克風可以用</span>（'+ms+' 毫秒）';
-    L('麥克風：可以用，'+ms+' 毫秒');
-  }catch(e){
-    const ms = Math.round(performance.now()-t0);
-    $('rMic').innerHTML = '<span class="bad">✗ 麥克風打不開</span>：'+e.name+'（'+ms+' 毫秒）。如果剛才按了「不允許」，到 iPad 設定裡的瀏覽器把麥克風打開再試。';
-    L('麥克風：失敗 '+e.name+' '+e.message+'，'+ms+' 毫秒');
+/* ---------- 1. microphone meter ---------- */
+let audioCtx, micStream, rafId;
+$('micBtn').onclick = async () => {
+  if (micStream) { stopMic(); return; }
+  if (!hasMic) { $('micStatus').innerHTML = '<span class="bad">這個瀏覽器不能使用麥克風。</span>'; return; }
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const src = audioCtx.createMediaStreamSource(micStream);
+    const an = audioCtx.createAnalyser(); an.fftSize = 512; src.connect(an);
+    const buf = new Uint8Array(an.fftSize);
+    let peak = 0;
+    const tick = () => {
+      an.getByteTimeDomainData(buf);
+      let sum = 0; for (const v of buf) { const d = (v - 128) / 128; sum += d * d; }
+      const rms = Math.sqrt(sum / buf.length);
+      const pct = Math.min(100, rms * 400);
+      $('level').style.width = pct + '%';
+      if (pct > 15) peak++;
+      if (peak === 8) $('micStatus').innerHTML = '<span class="ok">✓ 有收到聲音，麥克風正常。</span>';
+      rafId = requestAnimationFrame(tick);
+    };
+    tick();
+    $('micBtn').textContent = '關閉麥克風';
+    $('micStatus').textContent = '麥克風已開啟，請說幾句話。';
+  } catch (e) {
+    micStream = null;
+    $('micStatus').innerHTML = '<span class="bad">沒辦法開麥克風：' +
+      (e.name === 'NotAllowedError' ? '權限被拒絕。到「設定 → Safari → 麥克風」改成「允許」或「詢問」，再重新整理頁面。' : e.message) + '</span>';
   }
 };
-
-const norm = s => s.toLowerCase().replace(/[’']/g,"'").replace(/[^a-z' ]/g,' ').split(/\s+/).filter(Boolean);
-function compare(target, heard){
-  const t = norm(target), h = norm(heard), used = new Array(h.length).fill(false);
-  const marks = t.map(w=>{ const j = h.findIndex((x,k)=>!used[k] && (x===w || x.replace(/'/g,'')===w.replace(/'/g,''))); if(j>=0){used[j]=true; return true;} return false; });
-  return marks;
+function stopMic() {
+  cancelAnimationFrame(rafId);
+  micStream && micStream.getTracks().forEach(t => t.stop());
+  audioCtx && audioCtx.close();
+  micStream = audioCtx = null;
+  $('level').style.width = '0';
+  $('micBtn').textContent = '開啟麥克風';
 }
 
-let rec = null, listening = false;
-$('bRec').onclick = ()=>{
-  if(!SR){ $('rRec').innerHTML='<span class="bad">✗ 這個瀏覽器沒有語音辨識功能</span>，請改用 Safari 開這個網址再試。'; L('辨識：瀏覽器沒有這個功能'); return; }
-  if(listening){ rec && rec.stop(); return; }
+/* ---------- 2. sentence ---------- */
+$('preset').onchange = e => { $('target').value = e.target.value; $('words').innerHTML = ''; };
+
+/* ---------- 3. text to speech ---------- */
+let voices = [];
+function loadVoices() {
+  voices = speechSynthesis.getVoices().filter(v => /^en[-_]/i.test(v.lang));
+  const pref = ['en-US', 'en-GB', 'en-AU'];
+  voices.sort((a, b) => (pref.indexOf(a.lang) + 1 || 9) - (pref.indexOf(b.lang) + 1 || 9));
+  $('voice').innerHTML = voices.map((v, i) => `<option value="${i}">${v.name}（${v.lang}）</option>`).join('')
+    || '<option>使用預設英文聲音</option>';
+}
+if (hasTTS) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+function speak(rate) {
+  if (!hasTTS) { $('ttsStatus').innerHTML = '<span class="bad">這個瀏覽器不支援朗讀。</span>'; return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance($('target').value.trim());
+  u.lang = 'en-US'; u.rate = rate;
+  const v = voices[+$('voice').value]; if (v) { u.voice = v; u.lang = v.lang; }
+  u.onstart = () => $('ttsStatus').textContent = '唸中…';
+  u.onend = () => $('ttsStatus').textContent = '';
+  u.onerror = e => $('ttsStatus').innerHTML = '<span class="bad">朗讀失敗：' + e.error + '。如果沒聲音，檢查 iPad 側邊靜音鍵和音量。</span>';
+  speechSynthesis.speak(u);
+}
+$('speakBtn').onclick = () => speak(0.95);
+$('slowBtn').onclick = () => speak(0.6);
+
+/* ---------- 4. speech recognition ---------- */
+let rec, listening = false;
+const norm = s => s.toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9' ]+/g, ' ').trim().split(/\s+/).filter(Boolean);
+
+function compare(target, heard) {
+  // word-level alignment (LCS) so extra / missing words don't shift everything
+  const t = norm(target), h = norm(heard);
+  const dp = Array.from({ length: t.length + 1 }, () => new Array(h.length + 1).fill(0));
+  for (let i = t.length - 1; i >= 0; i--)
+    for (let j = h.length - 1; j >= 0; j--)
+      dp[i][j] = t[i] === h[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  const hit = new Array(t.length).fill(false);
+  for (let i = 0, j = 0; i < t.length && j < h.length;) {
+    if (t[i] === h[j]) { hit[i] = true; i++; j++; }
+    else if (dp[i + 1][j] >= dp[i][j + 1]) i++; else j++;
+  }
+  const words = target.trim().split(/\s+/);
+  $('words').innerHTML = words.map((w, i) =>
+    `<span class="${hit[i] ? 'hit' : 'miss'}">${w.replace(/</g, '&lt;')}</span>`).join('');
+  return t.length ? Math.round(hit.filter(Boolean).length / t.length * 100) : 0;
+}
+
+$('recBtn').onclick = () => {
+  if (!SR) { $('recStatus').innerHTML = '<span class="bad">這個瀏覽器不支援語音辨識。iPad 請用 Safari 開啟。</span>'; return; }
+  if (listening) { rec.stop(); return; }
+  if (hasTTS) speechSynthesis.cancel();
+  if (micStream) stopMic(); // free the mic for recognition on iPad
   rec = new SR();
-  rec.lang = 'en-US'; rec.interimResults = true; rec.maxAlternatives = 1; rec.continuous = false;
-  let finalText = '', t0 = performance.now(), gotAny = false;
-  rec.onstart = ()=>{ listening=true; $('bRec').textContent='⏹️ 說完了'; $('bRec').className='rec'; $('heard').textContent='（聽你說…）'; };
-  rec.onresult = e=>{
-    gotAny = true; let txt='';
-    for(let i=0;i<e.results.length;i++){ txt += e.results[i][0].transcript; if(e.results[i].isFinal) finalText = txt; }
-    $('heard').textContent = txt;
+  rec.lang = 'en-US'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+  let finalText = '', conf = null;
+  $('heard').innerHTML = ''; $('words').innerHTML = ''; $('recStatus').textContent = '';
+  rec.onstart = () => { listening = true; $('recBtn').textContent = '■ 停止'; $('recBtn').classList.add('rec');
+                        $('recStatus').textContent = '請說…'; };
+  rec.onresult = e => {
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const r = e.results[i];
+      if (r.isFinal) { finalText += r[0].transcript; conf = r[0].confidence; } else interim += r[0].transcript;
+    }
+    $('heard').innerHTML = finalText.replace(/</g, '&lt;') + '<span class="interim">' + interim.replace(/</g, '&lt;') + '</span>';
   };
-  rec.onerror = e=>{ $('rRec').innerHTML='<span class="bad">✗ 辨識出錯</span>：'+e.error; L('辨識：錯誤 '+e.error+'（句 '+(+$('sel').value+1)+'）'); };
-  rec.onend = ()=>{
-    listening=false; $('bRec').textContent='🎙️ 按一下開始說'; $('bRec').className='';
-    const heard = finalText || $('heard').textContent.replace('（聽你說…）','');
-    const secs = ((performance.now()-t0)/1000).toFixed(1);
-    if(!gotAny || !heard.trim()){ if(!$('rRec').textContent.includes('出錯')) $('rRec').innerHTML='<span class="mid">沒有聽到聲音</span>，再按一次試試。'; L('辨識：沒聽到（句 '+(+$('sel').value+1)+'）'); return; }
-    const marks = compare(cur(), heard), n = marks.filter(Boolean).length, pct = Math.round(n*100/marks.length);
-    showTarget(marks);
-    const cls = pct>=90?'ok':pct>=60?'mid':'bad';
-    $('rRec').innerHTML = '<span class="'+cls+'">對到 '+n+'／'+marks.length+' 個字（'+pct+'%）</span>，紅色底線是沒聽到的字。';
-    L('辨識 句'+(+$('sel').value+1)+'：'+pct+'%｜聽到「'+heard.trim()+'」｜'+secs+' 秒');
+  rec.onerror = e => {
+    const msg = {
+      'not-allowed': '麥克風或語音辨識權限被拒絕。到「設定 → Safari → 麥克風」允許，並確認「設定 → Siri」裡的聽寫功能已開啟。',
+      'service-not-allowed': '語音辨識服務沒開。到「設定 → 一般 → 鍵盤」開啟「啟用聽寫」。',
+      'no-speech': '沒聽到聲音，再按一次試試，靠近一點說。',
+      'network': '網路有問題，語音辨識需要連網。',
+      'audio-capture': '抓不到麥克風。',
+    }[e.error] || ('辨識錯誤：' + e.error);
+    $('recStatus').innerHTML = '<span class="bad">' + msg + '</span>';
   };
-  try{ rec.start(); }catch(e){ $('rRec').innerHTML='<span class="bad">✗ 無法開始</span>：'+e.message; L('辨識：無法開始 '+e.message); }
-};
-
-$('bTts').onclick = async ()=>{
-  const ok = await speak("Great job! You used 'There are' correctly. Now, are there any lions in the zoo?");
-  $('rTts').innerHTML = ok ? '<span class="ok">✓ 有聽到朗讀嗎？</span>聽到就代表 AI 回話可以唸出來。' : '<span class="bad">✗ 朗讀失敗</span>';
-  L('朗讀：'+(ok?'播放完成':'失敗'));
-};
-
-$('bCopy').onclick = async ()=>{
-  const txt = log.join('\n');
-  try{ await navigator.clipboard.writeText(txt); $('bCopy').textContent='✓ 已複製，貼回給 Claude'; }
-  catch(e){ const r=document.createRange(); r.selectNodeContents($('log')); const s=getSelection(); s.removeAllRanges(); s.addRange(r); $('bCopy').textContent='已選取，請按「拷貝」'; }
+  rec.onend = () => {
+    listening = false; $('recBtn').textContent = '🎤 開始說'; $('recBtn').classList.remove('rec');
+    const text = finalText.trim() || $('heard').textContent.trim();
+    if (!text) { if (!$('recStatus').textContent || $('recStatus').textContent === '請說…') $('recStatus').innerHTML = '<span class="warn">沒有辨識到內容，再試一次。</span>'; return; }
+    const score = compare($('target').value, text);
+    const cls = score >= 85 ? 'ok' : score >= 60 ? 'warn' : 'bad';
+    const word = score >= 85 ? '很好！' : score >= 60 ? '差一點，紅色的字再練練。' : '再聽一次示範，慢慢說。';
+    $('recStatus').innerHTML = `<span class="score ${cls}">${score}%</span>　${word}` +
+      (conf ? `<br><span class="note">辨識信心：${Math.round(conf * 100)}%（iPad 有時會顯示 0，可以忽略）</span>` : '');
+  };
+  try { rec.start(); } catch (e) { $('recStatus').innerHTML = '<span class="bad">' + e.message + '</span>'; }
 };
 </script>
 </body>
