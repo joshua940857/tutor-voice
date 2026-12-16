@@ -4,268 +4,769 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>英文語音測試</title>
+<meta name="apple-mobile-web-app-title" content="英文口說">
+<title>英文口說練習｜翰林七上</title>
 <style>
   :root {
-    --bg: #f6f5f1; --card: #fff; --ink: #1f2328; --muted: #6b7078;
-    --line: #e3e1da; --accent: #2f6f5e; --accent-soft: #e4efeb;
-    --ok: #2f7d32; --bad: #b3261e; --warn: #9a6700;
+    --bg:#f6f5f1; --card:#fff; --ink:#1f2328; --muted:#6b7078; --line:#e3e1da;
+    --accent:#2f6f5e; --accent-soft:#e4efeb; --ok:#2f7d32; --bad:#b3261e; --warn:#9a6700;
+    --other:#eef2f7;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#16181b; --card:#1f2226; --ink:#e8e6e1; --muted:#9aa0a6;
-            --line:#30343a; --accent:#6cc2a8; --accent-soft:#22332e;
-            --ok:#7bc97f; --bad:#f2867d; --warn:#e3b341; }
+    :root { --bg:#16181b; --card:#1f2226; --ink:#e8e6e1; --muted:#9aa0a6; --line:#30343a;
+            --accent:#6cc2a8; --accent-soft:#22332e; --ok:#7bc97f; --bad:#f2867d; --warn:#e3b341;
+            --other:#262b31; }
   }
-  * { box-sizing: border-box; }
+  * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--ink);
-         font: 17px/1.55 -apple-system, "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+         font:17px/1.55 -apple-system,"PingFang TC","Noto Sans TC",system-ui,sans-serif;
          -webkit-text-size-adjust:100%; }
-  main { max-width: 760px; margin: 0 auto; padding: 24px 18px 60px; }
-  h1 { font-size: 26px; margin: 4px 0 4px; }
-  .sub { color: var(--muted); margin: 0 0 20px; }
-  section { background:var(--card); border:1px solid var(--line); border-radius:16px;
-            padding:18px; margin-bottom:16px; }
-  h2 { font-size: 18px; margin: 0 0 12px; display:flex; align-items:center; gap:8px; }
-  .step { display:inline-grid; place-items:center; width:26px; height:26px; border-radius:50%;
-          background:var(--accent); color:#fff; font-size:14px; }
-  button { font: inherit; border:0; border-radius:12px; padding:12px 18px; min-height:48px;
-           background:var(--accent); color:#fff; cursor:pointer; touch-action:manipulation; }
-  button.ghost { background:var(--accent-soft); color:var(--accent); }
-  button:disabled { opacity:.45; cursor:default; }
-  button.rec { background:var(--bad); }
-  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
-  .meter { flex:1; min-width:160px; height:14px; background:var(--accent-soft); border-radius:7px; overflow:hidden; }
-  .meter > i { display:block; height:100%; width:0; background:var(--accent); transition:width 60ms linear; }
-  .note { color:var(--muted); font-size:15px; margin:10px 0 0; }
-  .status { font-size:15px; margin-top:10px; min-height:1.5em; }
-  .ok { color:var(--ok); } .bad { color:var(--bad); } .warn { color:var(--warn); }
-  select, textarea, input[type=range] { font: inherit; }
-  select, textarea { width:100%; border:1px solid var(--line); border-radius:12px; padding:10px 12px;
-                     background:var(--bg); color:var(--ink); }
-  textarea { min-height:70px; resize:vertical; font-size:20px; }
-  label.lbl { display:block; font-size:14px; color:var(--muted); margin:12px 0 6px; }
-  .heard { font-size:22px; min-height:1.6em; padding:12px 14px; border-radius:12px;
-           background:var(--bg); border:1px dashed var(--line); margin-top:12px; }
+  main { max-width:780px; margin:0 auto; padding:20px 16px 60px; }
+  h1 { font-size:24px; margin:0; }
+  .sub { color:var(--muted); margin:2px 0 16px; font-size:15px; }
+  .units .tab { font-weight:600; }
+  .tabs { display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; margin-bottom:14px; }
+  .tab { flex:0 0 auto; border:1px solid var(--line); background:var(--card); color:var(--ink);
+         border-radius:999px; padding:10px 16px; min-height:44px; font:inherit; font-size:16px; cursor:pointer; }
+  .tab[aria-selected=true] { background:var(--accent); border-color:var(--accent); color:#fff; }
+  section.card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; margin-bottom:14px; }
+  .meta { display:flex; justify-content:space-between; align-items:center; color:var(--muted); font-size:14px; }
+  .bar { height:6px; background:var(--accent-soft); border-radius:3px; overflow:hidden; margin:8px 0 14px; }
+  .bar > i { display:block; height:100%; width:0; background:var(--accent); transition:width .3s; }
+  .who { font-size:14px; color:var(--muted); min-height:1.4em; }
+  .en { font-size:30px; line-height:1.4; font-weight:600; margin:2px 0 4px; word-break:break-word; }
+  .en.small { font-size:24px; }
+  .en span { padding:0 3px; border-radius:6px; }
+  .en .hit { color:var(--ok); background:color-mix(in srgb,var(--ok) 14%,transparent); }
+  .en .miss { color:var(--bad); background:color-mix(in srgb,var(--bad) 12%,transparent); text-decoration:underline wavy; }
+  .zh { color:var(--muted); font-size:17px; min-height:1.5em; }
+  .zh.hidden { visibility:hidden; }
+  .heard { font-size:20px; min-height:1.6em; padding:10px 12px; border-radius:12px; background:var(--bg);
+           border:1px dashed var(--line); margin:14px 0 6px; }
   .heard .interim { color:var(--muted); }
-  .words { font-size:22px; line-height:1.9; margin-top:12px; }
-  .words span { padding:2px 6px; border-radius:6px; margin-right:4px; }
-  .words .hit { background:color-mix(in srgb, var(--ok) 18%, transparent); color:var(--ok); }
-  .words .miss { background:color-mix(in srgb, var(--bad) 15%, transparent); color:var(--bad);
-                 text-decoration: underline wavy; }
-  .score { font-size:28px; font-weight:700; }
-  .checks { list-style:none; padding:0; margin:0; font-size:15px; }
-  .checks li { padding:4px 0; }
-  footer { color:var(--muted); font-size:13px; text-align:center; margin-top:20px; }
+  .heard:empty::before { content:'（你說的話會顯示在這裡）'; color:var(--muted); font-size:15px; }
+  .result { min-height:2.2em; font-size:17px; }
+  .score { font-size:26px; font-weight:700; margin-right:6px; }
+  .ok { color:var(--ok); } .bad { color:var(--bad); } .warn { color:var(--warn); }
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px; }
+  button.b { font:inherit; border:0; border-radius:12px; padding:12px 18px; min-height:50px;
+             background:var(--accent); color:#fff; cursor:pointer; touch-action:manipulation; }
+  button.b.ghost { background:var(--accent-soft); color:var(--accent); }
+  button.b.rec { background:var(--bad); }
+  button.b.big { font-size:19px; padding:14px 24px; }
+  button.b:disabled { opacity:.45; }
+  .spacer { flex:1; }
+  .opts { display:flex; flex-wrap:wrap; gap:16px; font-size:15px; color:var(--muted); margin-top:14px; }
+  .opts label { display:flex; align-items:center; gap:6px; }
+  .opts input { width:20px; height:20px; }
+  .roles { display:flex; gap:8px; margin:6px 0 12px; flex-wrap:wrap; }
+  .script { list-style:none; padding:0; margin:12px 0 0; font-size:16px; }
+  .script li { padding:6px 10px; border-radius:10px; margin-bottom:4px; display:flex; gap:8px; }
+  .script li.me { background:var(--accent-soft); }
+  .script li.now { outline:2px solid var(--accent); }
+  .script b { min-width:42px; color:var(--muted); font-weight:600; }
+  .script .s { margin-left:auto; font-weight:700; }
+  table.sum { width:100%; border-collapse:collapse; font-size:16px; margin-top:8px; }
+  table.sum td { padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  table.sum td:last-child { text-align:right; font-weight:700; white-space:nowrap; }
+  details { margin-top:10px; }
+  summary { cursor:pointer; color:var(--muted); font-size:15px; }
+  .checks { list-style:none; padding:0; margin:8px 0 0; font-size:15px; }
+  footer { color:var(--muted); font-size:13px; text-align:center; margin-top:18px; }
+  footer a { color:var(--accent); }
 </style>
 </head>
 <body>
 <main>
-  <h1>英文語音測試</h1>
-  <p class="sub">測試 iPad 的麥克風、英文語音辨識和朗讀。不需要帳號，也不會存任何紀錄。</p>
+  <h1 id="h1">英文口說練習</h1>
+  <p class="sub" id="sub"></p>
 
-  <section>
-    <h2><span class="step">1</span>麥克風</h2>
-    <div class="row">
-      <button id="micBtn">開啟麥克風</button>
-      <div class="meter" aria-label="音量"><i id="level"></i></div>
+  <div class="tabs units" id="units"></div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+
+  <section class="card" id="practice">
+    <div class="meta"><span id="setName"></span><span id="counter"></span></div>
+    <div class="bar"><i id="prog"></i></div>
+
+    <div id="roleBox" hidden>
+      <div class="who">選你要扮演的角色，其他角色由 iPad 唸：</div>
+      <div class="roles" id="roles"></div>
     </div>
-    <p class="note">按下後 Safari 會問要不要允許使用麥克風，請選「允許」。對著 iPad 說話，綠色條會跟著跳。</p>
-    <div class="status" id="micStatus"></div>
-  </section>
 
-  <section>
-    <h2><span class="step">2</span>選一句英文</h2>
-    <select id="preset">
-      <option>Good morning, how are you today?</option>
-      <option>I would like a glass of water, please.</option>
-      <option>The weather is very nice this afternoon.</option>
-      <option>Can you tell me where the library is?</option>
-      <option>My favorite subject at school is science.</option>
-      <option>She sells seashells by the seashore.</option>
-    </select>
-    <label class="lbl" for="target">也可以自己改這一句</label>
-    <textarea id="target">Good morning, how are you today?</textarea>
-  </section>
-
-  <section>
-    <h2><span class="step">3</span>聽它唸</h2>
-    <div class="row">
-      <button id="speakBtn">▶ 唸給我聽</button>
-      <button id="slowBtn" class="ghost">慢速唸</button>
-    </div>
-    <label class="lbl" for="voice">聲音</label>
-    <select id="voice"></select>
-    <div class="status" id="ttsStatus"></div>
-  </section>
-
-  <section>
-    <h2><span class="step">4</span>換你說</h2>
-    <div class="row">
-      <button id="recBtn">🎤 開始說</button>
-    </div>
-    <p class="note">按下後把上面的句子唸一次，說完停一下，它會自動結束。</p>
+    <div class="who" id="who"></div>
+    <div class="en" id="en"></div>
+    <div class="zh" id="zh"></div>
     <div class="heard" id="heard" aria-live="polite"></div>
-    <div class="words" id="words"></div>
-    <div class="status" id="recStatus"></div>
+    <div class="result" id="result"></div>
+
+    <div class="row">
+      <button class="b ghost" id="listenBtn">🔊 聽</button>
+      <button class="b ghost" id="slowBtn">🐢 慢速</button>
+      <button class="b big" id="recBtn">🎤 換我說</button>
+      <span class="spacer"></span>
+      <button class="b ghost" id="prevBtn" aria-label="上一個">◀</button>
+      <button class="b ghost" id="nextBtn">下一個 ▶</button>
+    </div>
+    <div class="row">
+      <button class="b" id="autoBtn">▶ 自動跟讀（聽 → 說 → 下一個）</button>
+    </div>
+    <div class="opts">
+      <label><input type="checkbox" id="showZh" checked> 顯示中文</label>
+      <label><input type="checkbox" id="hideEn"> 先蓋住英文（挑戰）</label>
+    </div>
+
+    <ul class="script" id="script" hidden></ul>
   </section>
 
-  <section>
-    <h2>這台裝置支援嗎？</h2>
+  <section class="card" id="summary" hidden>
+    <h2 style="margin:0 0 4px;font-size:19px">這一輪的成績</h2>
+    <div id="sumHead" class="who"></div>
+    <table class="sum" id="sumTable"></table>
+    <div class="row">
+      <button class="b" id="retryBtn">再練分數低的</button>
+      <button class="b ghost" id="againBtn">整組重來</button>
+    </div>
+    <p class="who" style="margin-top:10px">成績只顯示在這個畫面，關掉或換一組就不見了，不會存起來。</p>
+  </section>
+
+  <details>
+    <summary>麥克風、聲音有問題？看這裡</summary>
     <ul class="checks" id="checks"></ul>
-  </section>
+    <p class="who">・沒聲音：檢查 iPad 側邊的靜音鍵和音量。<br>
+      ・麥克風被拒絕：到「設定 → Safari → 麥克風」改成「允許」，再重新整理這頁。<br>
+      ・一直說「沒辨識到」：到「設定 → 一般 → 鍵盤」開啟「啟用聽寫」，並確認有連上網路。<br>
+      ・詳細測試可以開 <a href="voice-test.html">語音測試頁</a>。</p>
+  </details>
 
-  <footer>語音辨識由裝置的瀏覽器（Safari 會用 Apple 的語音服務）處理，本頁不保存任何內容。</footer>
+  <footer>語音辨識由 iPad 的 Safari（Apple 語音服務）處理。本頁不保存任何聲音或紀錄。<br>
+    內容整理自翰林版七上英語 Unit 1–6。</footer>
 </main>
 
 <script>
+/* ================= 教材內容（翰林七上 Unit 1–6） ================= */
+const U = {};
+U.u1 = { title:"Who's That Handsome Boy?", zh:'那個帥氣的男孩是誰？', sets:[
+  { id:'words', name:'單字', kind:'word', items:[
+    ['handsome','英俊的'],['new','新的'],['classmate','同學'],['young','年輕的'],['woman','女人'],
+    ['very','非常'],['beautiful','美麗的'],['too','也'],['Nice to meet you.','很高興認識你。'],['cousin','堂表兄弟姐妹'],
+    ['really','真地'],['years old','…歲'],['I see.','我知道了。'],['singer','歌手'],['office worker','上班族'],
+    ['housewife','家庭主婦'],['police officer','警察'],['writer','作家'],['uncle','叔伯；舅舅'],['aunt','阿姨；姑姑'],
+    ['wife','妻子'],['daughter','女兒'],['husband','丈夫'],['son','兒子'],['dear','親愛的'],
+    ['family','家庭；家人'],['elementary school','國小'],['junior high school','國中'],['baby','嬰兒；年幼的'],
+  ]},
+  { id:'pattern', name:'句型', kind:'sent', items:[
+    ['She is tall.','她很高。'],
+    ['I am not a student.','我不是學生。'],
+    ['Are you a doctor?','你是醫生嗎？'],
+    ['Yes, I am.','是的，我是。'],
+    ["Isn't he old?",'他不老嗎？'],
+    ["No, he's not.",'對，他不老。'],
+    ['Who is he?','他是誰？'],
+    ["He's my cousin.",'他是我的表哥。'],
+  ]},
+  { id:'d1', name:'對話 1', kind:'dialog', roles:['Jamie','Yuki'], items:[
+    ['Jamie','Good morning, Yuki.','早安，由紀。'],
+    ['Yuki','Good morning, Jamie.','早安，潔米。'],
+    ['Jamie','Look at that handsome boy. Who is he?','看那個帥氣的男生。他是誰啊？'],
+    ['Yuki',"That's Zac, our new classmate.",'那是查克，我們的新同學。'],
+    ['Jamie','And the young woman?','那那位年輕女子呢？'],
+    ['Yuki',"That's Zac's sister, Sophie. She's a nurse.",'那是查克的姐姐蘇菲。她是護理師。'],
+    ['Jamie',"She's very tall.",'她好高。'],
+    ['Yuki',"She's beautiful, too.",'她也很漂亮。'],
+  ]},
+  { id:'d2', name:'對話 2', kind:'dialog', roles:['Zac','Jamie'], items:[
+    ['Zac',"Hi, I'm Zac Hugo. Nice to meet you.",'嗨，我叫查克・雨果。很高興認識妳。'],
+    ['Jamie',"I'm Jamie Parker. Nice to meet you, too.",'我叫潔米・帕克。我也很高興認識你。'],
+    ['Zac',"Who's this, Jamie? Is he your brother?",'這位是誰啊，潔米？他是妳的哥哥嗎？'],
+    ['Jamie',"No, he isn't. He's my cousin, Max. Max Banker.",'不，他不是。他是我的表哥，麥克斯。麥克斯・班克。'],
+    ['Zac','Is Max a student?','麥克斯是位學生嗎？'],
+    ['Jamie',"No, he isn't. He's a doctor.",'不，他不是。他是醫生。'],
+    ['Zac','Really? How old is he?','真的嗎？他幾歲？'],
+    ['Jamie',"He's twenty-nine years old.",'他二十九歲。'],
+    ['Zac','I see.','我知道了。'],
+  ]},
+  { id:'read', name:'閱讀', kind:'sent', items:[
+    ["Hi, I'm Jamie, and this is my dear family.",'嗨，我是潔米，這是我親愛的家庭。'],
+    ['We are a family of five.','我們家有五個人。'],
+    ["My mom is an office worker. She's thirty-five years old.",'我媽媽是上班族。她三十五歲。'],
+    ["My dad is a teacher. He's thirty-five, too.",'我爸爸是老師。他也是三十五歲。'],
+    ["My sister is an elementary school student, and I'm a junior high school student.",'我妹妹是小學生，而我是國中生。'],
+    ["She's ten, and I'm thirteen.",'她十歲，我十三歲。'],
+    ['And my baby brother, Dan, is one year old.','我年幼的弟弟，丹，一歲大。'],
+    ['My family is very dear to me.','我的家庭對我而言非常重要。'],
+  ]},
+]};
+U.u2 = { title:'Where Are My Pencils?', zh:'我的鉛筆在哪裡？', sets:[
+  { id:'words', name:'單字', kind:'word', items:[
+    ['house','房子'],['parents','父母親'],['living room','客廳'],['wall','牆壁'],['purple','紫色（的）'],
+    ['favorite','最喜愛（的）'],['color','顏色'],['kitchen','廚房'],['dining room','飯廳'],['but','但是'],
+    ['gray','灰色（的）'],['brown','棕色（的）'],['cookie','餅乾'],['mice','老鼠（mouse 的複數）'],['maybe','可能'],
+    ['sofa','沙發'],['hungry','餓的'],['notebook','筆記本'],['marker','記號筆；彩色筆'],['brush','毛筆；筆刷'],
+    ['gift','禮物'],['pencil case','鉛筆盒'],['bathroom','浴室；廁所'],['table','桌子'],['bedroom','臥室'],
+    ['near','在…附近'],['between','在…之間'],['behind','在…後面'],['in front of','在…前面'],['special','特別的'],
+    ['inside','在…裡面'],['right','就'],['each other','彼此；互相'],['above','在…上方'],['enough','足夠（的）'],
+    ['person','人'],
+  ]},
+  { id:'pattern', name:'句型', kind:'sent', items:[
+    ['What is it?','它是什麼？'],
+    ['It is a brush.','它是一枝毛筆。'],
+    ['What are those?','那些是什麼？'],
+    ["Those are my brother's markers.",'那些是我哥哥的彩色筆。'],
+    ['Where are my dolls?','我的娃娃在哪裡？'],
+    ["They're under your bed.",'它們在你的床底下。'],
+    ['The bathroom is next to my room.','浴室在我房間隔壁。'],
+  ]},
+  { id:'d1', name:'對話 1', kind:'dialog', roles:['Zac','Jamie','Dad','Mom'], items:[
+    ['Zac','Come meet my parents.','快來認識一下我爸媽。'],
+    ['Jamie','OK.','好。'],
+    ['Zac','Mom and Dad, this is Jamie.','爸、媽，這是潔米。'],
+    ['Jamie','Nice to meet you, Mr. and Mrs. Hugo.','很高興認識你們，雨果先生和雨果太太。'],
+    ['Dad','Nice to meet you, too.','我們也很高興認識妳。'],
+    ['Jamie','Wow, the living room walls are purple.','哇，客廳的牆壁是紫色的。'],
+    ['Mom','Well, purple is my favorite color.','嗯，紫色是我最喜歡的顏色。'],
+    ['Jamie','Are the kitchen and the dining room purple, too?','廚房和飯廳也是紫色的嗎？'],
+    ['Zac',"The dining room is, but the kitchen isn't. It's gray.",'飯廳是，但廚房不是。廚房是灰色的。'],
+  ]},
+  { id:'d2', name:'對話 2', kind:'dialog', roles:['Jamie','Zac'], items:[
+    ['Jamie','What are those in the brown box?','那個棕色盒子裡面是什麼？'],
+    ['Zac',"They're cookies for my mice, Mickey, Minnie, and Molly.",'那些是要給我的老鼠，米奇、米妮和茉莉吃的餅乾。'],
+    ['Jamie','Where are they?','他們在哪裡？'],
+    ['Zac',"They're in their house. Oh, no. Where's Mickey?",'他們在自己的屋子裡面。喔，不。米奇到哪去了？'],
+    ['Jamie',"Maybe he's under the sofa.",'可能他在沙發底下吧。'],
+    ['Zac',"No, he's not.",'不，他沒有在那裡。'],
+    ['Jamie',"Look. He's next to the box.",'看。他在盒子旁邊。'],
+    ['Zac',"He's hungry, haha.",'他餓了，哈哈。'],
+    ['Jamie','He really is.','他真的餓了。'],
+  ]},
+  { id:'read', name:'閱讀', kind:'sent', items:[
+    ['The Keret House is a small house in Poland.','凱瑞特夾縫屋是位在波蘭的一間小房子。'],
+    ['It is long, thin, and very special.','它又長又窄，而且非常特別。'],
+    ['Inside the house, the bathroom, the kitchen, and the dining room are right next to each other.','在這間屋子裡，浴室、廚房和飯廳就在彼此的隔壁。'],
+    ['The bedroom is above those three rooms.','臥室則在這三個廳室的上面。'],
+    ['The Keret House is not big, but it is enough for one person.','凱瑞特夾縫屋不大，但足夠給一個人使用。'],
+  ]},
+]};
+U.u3 = { title:'Open the Magic Door', zh:'打開魔法門', sets:[
+  { id:'words', name:'單字', kind:'word', items:[
+    ['guy','人；傢伙'],['magic','神奇的；魔法'],['with','用；和'],['can','可以；會'],['many','許多（的）'],
+    ['place','地方'],['use','使用'],['sure','當然；確定的'],["let's",'讓我們一起…'],['careful','小心的'],
+    ['museum','博物館'],['Hurry!','快點！'],['please','請；拜託'],['wait','等待'],['man','男人'],
+    ['now','現在'],['or','或者'],['time','次；時間'],['wake up','醒來；叫醒'],['class','課；班級'],
+    ['Oh my!','天哪！'],['see','看見'],['quiet','安靜的'],['turn off','關掉'],['sign','標誌'],
+    ['talk','說話'],['fight','吵架；打架'],['turn','（依次輪到的）機會'],['follow','遵守；跟隨'],['rule','規則'],
+    ['safe','安全的'],['wash','清洗'],['hand','手'],['after class','下課後'],
+  ]},
+  { id:'words2', name:'認識字彙', kind:'word', items:[
+    ['mummy','木乃伊'],['rock','石塊'],['dinosaur','恐龍'],['lab','實驗室'],
+  ]},
+  { id:'pattern', name:'句型', kind:'sent', items:[
+    ['Serena, be quiet, please.','瑟琳娜，請安靜。'],
+    ['Please be quiet, Serena.','瑟琳娜，請安靜。'],
+    ["Let's go home.",'我們回家吧。'],
+    ["Let's not fight with each other.",'我們不要吵架。'],
+    ['Can you sing the song?','你會唱這首歌嗎？'],
+    ['Yes, I can.','是的，我會。'],
+    ['Where can I get some cookies?','我可以在哪裡拿到一些餅乾？'],
+    ['You can get some cookies on my desk.','你可以在我桌上拿到一些餅乾。'],
+  ]},
+  // 對話是漫畫，課本沒有標說話的人，所以用一句一句跟讀
+  { id:'d1', name:'對話 1', kind:'sent', items:[
+    ["Guys, look at this. It's a magic door.",'各位，看看這個。它是個魔法門。'],
+    ['With this door, we can go to many places.','有了這扇門，我們就可以到很多地方。'],
+    ['Can we use it?','我們可以用它嗎？'],
+    ["Sure. Let's go!",'當然可以。我們走吧！'],
+    ["What's this?",'這是什麼？'],
+    ["Oh my! It's a mummy.",'天哪！這是一個木乃伊。'],
+    ['Be careful, Yuki.','小心，由紀。'],
+    ["Oh, no! We're in a museum. People can see us.",'噢，不好了！我們在博物館裡。人人都可以看到我們。'],
+    ['Zac, open the magic door. Hurry!','查克，打開魔法門。快點！'],
+  ]},
+  { id:'d2', name:'對話 2', kind:'sent', items:[
+    ['Wow, this is a beautiful park.','哇，這是座漂亮的公園。'],
+    ['Are these rocks?','這些是岩石嗎？'],
+    ["I'm not sure.",'我不確定。'],
+    ['Look! I can jump on these rocks.','你們看！我可以在這些岩石上跳躍。'],
+    ["Zac, don't do that, please.",'查克，請不要那麼做。'],
+    ["Wait! What's that?",'等等！那是什麼？'],
+    ["It's a man.",'是一個男人。'],
+    ['Look behind you, Zac.','看你後面，查克。'],
+    ['A dinosaur!','一隻恐龍！'],
+    ['Run!','快跑！'],
+  ]},
+  { id:'read', name:'閱讀', kind:'sent', items:[
+    ['Please follow these lab rules and be safe.','請遵守這些實驗室規定，確保安全。'],
+    ['Listen to your teacher.','聽老師說的話。'],
+    ['Do not run in the lab.','不要在實驗室奔跑。'],
+    ['Do not eat or drink in the lab.','不要在實驗室飲食。'],
+    ['Wash your hands after class.','下課後要洗手。'],
+  ]},
+]};
+U.u4 = { title:'What Time Is the Concert?', zh:'演唱會是幾點？', sets:[
+  { id:'words', name:'單字', kind:'word', items:[
+    ['music video','音樂影片'],['band','樂團'],['take a look','看一看'],['all','所有的'],['cute','可愛的'],
+    ['great','棒的'],['free','有空的'],['weekend','週末'],['Saturday','星期六'],['together','一起'],
+    ['ready','準備好的'],['p.m.','下午；晚上'],["o'clock",'…點鐘'],['day','日；天'],['today','今天'],
+    ['Friday','星期五'],['Sunday','星期日'],['Monday','星期一'],['Tuesday','星期二'],['Wednesday','星期三'],
+    ['Thursday','星期四'],['week','週；星期'],['a.m.','上午；凌晨'],['study','研讀'],['English','英文'],
+    ['take a walk','散步'],['movie','電影'],['take a picture','拍照'],['party','派對；宴會'],['report','報導'],
+    ['popular','受歡迎的'],['fan','…迷'],['shake hands','握手'],['everyone','每個人'],['sign','簽名'],
+  ]},
+  { id:'words2', name:'認識字彙', kind:'word', items:[
+    ['K-pop','韓國流行音樂'],['concert','音樂會；演唱會'],['meet-and-greet','見面會'],['stage','舞台'],
+  ]},
+  { id:'pattern', name:'句型', kind:'sent', items:[
+    ['What day is it today?','今天星期幾？'],
+    ['It is Friday today.','今天是星期五。'],
+    ['What day is the basketball game?','籃球比賽是星期幾？'],
+    ['The basketball game is on Monday.','籃球比賽在星期一。'],
+    ['What time is it now?','現在幾點？'],
+    ["It's six o'clock.",'六點鐘。'],
+    ['What time is the concert?','演唱會是幾點？'],
+    ["It's at 7 p.m.",'在晚上七點。'],
+    ['What is Rose doing now?','蘿絲現在在做什麼？'],
+    ['She is singing a song.','她正在唱歌。'],
+  ]},
+  { id:'d1', name:'對話 1', kind:'dialog', roles:['Yuki','Zac','Cody'], items:[
+    ['Yuki','What are you watching, Zac?','你在看什麼，查克？'],
+    ['Zac',"OBA's music video.",'OBA 的音樂影片。'],
+    ['Yuki','Who is OBA?','OBA 是誰？'],
+    ['Zac',"It's a K-pop boy band. Here. Take a look at their video.",'是一個韓國流行男子樂團。來，看看他們的影片。'],
+    ['Yuki','Wow! All five boys are very cute, and their music is great.','哇！五個男生都好可愛，他們的音樂也很棒。'],
+    ['Cody','Are you free this weekend, Yuki?','由紀，妳這個週末有空嗎？'],
+    ['Yuki','Yes, I am.','有，我有空。'],
+    ['Cody',"Their concert is this Saturday. Let's go together.",'他們的演唱會在這個星期六。我們一起去吧。'],
+    ['Yuki',"Sure. I can't wait!",'好啊。我等不及了！'],
+  ]},
+  { id:'d2', name:'對話 2', kind:'dialog', roles:['Yuki','Cody','Zac'], items:[
+    ['Yuki',"Hey! Are you two ready for OBA's concert?",'嘿！你們倆準備好去 OBA 的演唱會了嗎？'],
+    ['Cody','What time is the concert?','演唱會是幾點？'],
+    ['Yuki',"It's at 7 p.m.",'晚上七點。'],
+    ['Cody','What time is it now?','現在幾點了？'],
+    ['Yuki',"It's six o'clock.",'六點鐘。'],
+    ['Cody',"Oh no. Let's hurry.",'喔不。我們快一點。'],
+    ['Zac','Wait! What day is it today?','等一下！今天星期幾？'],
+    ['Cody',"It's Friday.",'星期五。'],
+    ['Zac',"Isn't the concert on Saturday?",'演唱會不是在星期六嗎？'],
+    ['Yuki','Oops.','糟糕。'],
+  ]},
+  { id:'read', name:'閱讀', kind:'sent', items:[
+    ["It's Friday. Welcome to Music Party with Mimi.",'今天是星期五。歡迎收看《米米的音樂派對》。'],
+    ["This is Mimi Wang, and I'm reporting from the meet-and-greet of the popular band BTS.",'我是王米米，我正於超人氣樂團「防彈少年團」的見面會上實況報導。'],
+    ["Let's go take a look.",'讓我們去瞧一瞧。'],
+    ['Now the BTS boys and their fans are on the stage.','現在防彈少年團的男孩們和他們的歌迷在舞臺上。'],
+    ['The BTS boys are taking pictures and shaking hands with their fans.','防彈少年團的男孩們正在和他們的歌迷拍照跟握手。'],
+    ["They're signing pictures for their fans, too.",'他們也幫歌迷在照片上簽名。'],
+    ['Everyone is having a good time.','每個人都很開心。'],
+    ["That's it for today's report. You're watching Music Party with Mimi.",'以上是今天的報導。你正在收看《米米的音樂派對》。'],
+    ["I'm Mimi Wang. Good night.",'我是王米米。晚安。'],
+  ]},
+]};
+U.u5 = { title:"What's the Date?", zh:'今天是幾月幾號？', sets:[
+  { id:'words', name:'單字', kind:'word', items:[
+    ['date','日期'],['November','十一月'],['first','第一（的）'],['Thanksgiving','感恩節'],['important','重要的'],
+    ['holiday','節日；假日'],['when','何時'],['fourth','第四（的）'],['birthday','生日'],['also','也；此外'],
+    ['before','在…之前'],['around','圍繞；在…附近'],['How about','那…呢？'],['second','第二（的）'],['next','下一個的'],
+    ['month','月份'],['January','一月'],['February','二月'],['March','三月'],['April','四月'],['May','五月'],
+    ['June','六月'],['July','七月'],['August','八月'],['September','九月'],['October','十月'],['December','十二月'],
+    ["New Year's Eve",'元旦前夕'],['Christmas','聖誕節'],['third','第三（的）'],['animal','動物'],['cow','牛；乳牛'],
+    ['think','想；認為'],['lucky','幸運的'],['only','只是；唯一的'],['dinner','晚餐'],
+  ]},
+  { id:'words2', name:'認識字彙', kind:'word', items:[
+    ['give','給'],['thankful','感謝的'],['turkey leg','火雞腿'],['nervous','緊張的'],['cry out','喊叫'],
+  ]},
+  { id:'pattern', name:'句型', kind:'sent', items:[
+    ["What's the date today?",'今天是幾月幾號？'],
+    ['Today is May second.','今天是五月二日。'],
+    ['When is the party?','派對是什麼時候？'],
+    ["It's on June sixth.",'在六月六日。'],
+    ["It's on the sixth of June.",'在六月六日。'],
+    ["It's the day before Thanksgiving.",'是感恩節的前一天。'],
+    ['My birthday is on December twenty-fourth.','我的生日在十二月二十四日。'],
+  ]},
+  { id:'d1', name:'對話 1', kind:'dialog', roles:['Jamie','Yuki'], items:[
+    ['Jamie',"What's the date today?",'今天是幾月幾號？'],
+    ['Yuki',"It's November twenty-first.",'今天是十一月二十一號。'],
+    ['Jamie',"Thanksgiving is next week. It's an important holiday in the USA.",'感恩節在下星期。那是美國一個重要的節日。'],
+    ['Yuki','When is it?','它是什麼時候？'],
+    ['Jamie',"It's on the fourth Thursday of November. This year, it's on the twenty-eighth.",'在十一月的第四個星期四。今年是在二十八號。'],
+    ['Yuki',"Oh, my birthday is also next week. It's the day before Thanksgiving.",'喔，我的生日也在下星期。就在感恩節的前一天。'],
+    ['Jamie',"My baby brother's birthday is on that day, too.",'我的小弟弟生日也在那一天。'],
+  ]},
+  { id:'d2', name:'對話 2', kind:'dialog', roles:['Kim','Mom','Dad','Jamie'], items:[
+    ['Kim',"When can we eat? I'm hungry.",'我們什麼時候可以吃？我好餓。'],
+    ['Mom',"Wait. Let's go around the table and give our thanks. I'm thankful for our family's handsome cook.",'等一下。我們繞著餐桌輪流表達感謝。我感謝我們家的帥氣廚師。'],
+    ['Dad',"I'm thankful for my family. How about you, girls?",'我感謝我的家人。妳們呢，女孩們？'],
+    ['Jamie',"I'm thankful for my dear brother and sister.",'我感謝我親愛的弟弟和妹妹。'],
+    ['Kim',"Hmm... and I'm thankful for this turkey leg. I'm ready for the second leg.",'嗯……我感謝這隻火雞腿。我準備好吃第二隻腿了。'],
+    ['Mom','Kim!','小金！'],
+  ]},
+  { id:'read', name:'閱讀', kind:'sent', items:[
+    ['Today is December 24, and it is Christmas Eve.','今天是十二月二十四號，是聖誕夜。'],
+    ["It's Joe and his wife's favorite time of the year.",'這是喬和他的妻子一年當中最喜愛的時節。'],
+    ['They are very happy, but the animals on their farm are not.','他們非常的開心，但是他們農場上的動物並不開心。'],
+    ["It is 6 p.m. Joe is cooking in the kitchen, and Joe's wife is walking to the animals.",'現在是下午六點鐘。喬正在廚房裡煮飯，而喬的妻子正走向那些動物。'],
+    ['The animals are nervous.','動物們很緊張。'],
+    ['Peter the pig is shaking.','小豬彼得在發抖。'],
+    ['Kelly the cow is running around.','乳牛凱莉到處亂跑。'],
+    ['Ruby the rabbit is jumping up and down.','兔子露比跳上跳下。'],
+    ['Teddy the turkey is crying out, "Oh no! Don\'t eat me! I\'m small and thin."','火雞泰迪大喊：「喔不！別吃我！我又小又瘦。」'],
+    ['Everyone is thinking, "Who is the lucky animal?"','大家都在想：「誰是那隻『幸運』的動物？」'],
+    ["Phew! Joe's wife is only taking a walk. The animals on the farm are safe.",'呼！喬的妻子只是在散步。農場上的動物都安全了。'],
+    ['The Christmas dinner is the fish in the kitchen.','聖誕晚餐是廚房裡的魚。'],
+  ]},
+]};
+U.u6 = { title:'There Are Some Elephants Over There', zh:'那裡有一些大象', sets:[
+  { id:'words', name:'單字', kind:'word', items:[
+    ['lion','獅子'],['over there','在那裡'],['king','國王'],['some','一些（的）'],['elephant','大象'],
+    ['so','如此地'],['any','任何（的）'],['tiger','老虎'],['zebra','斑馬'],['back','背；後面'],
+    ['help','幫助；幫忙'],['right','正確的'],['monkey','猴子'],['fox','狐狸'],['horse','馬'],
+    ['rat','老鼠'],['bear','熊'],['world','世界'],['example','實例'],['bug','蟲子'],
+    ['food','食物'],['clean up','清理；打掃'],['full','飽的；滿的'],['healthy','健康的'],
+    ['thanks to','幸虧；由於'],['clean','乾淨的'],
+  ]},
+  { id:'words2', name:'認識字彙', kind:'word', items:[
+    ['never','從不'],['herd','獸群'],['know','知道'],['oxpecker','牛椋鳥'],
+    ['expert','專家'],['coat','毛皮'],['luckily','幸運地'],['provide','提供'],
+  ]},
+  { id:'pattern', name:'句型', kind:'sent', items:[
+    ['There is a monkey under the tree.','樹下有一隻猴子。'],
+    ["There aren't any rats in the office.",'辦公室裡沒有任何老鼠。'],
+    ['Is there a bird in the tree?','樹上有一隻鳥嗎？'],
+    ['Yes, there is.','是的，有。'],
+    ['Are there five bears in the zoo?','動物園裡有五隻熊嗎？'],
+    ["No, there aren't. There are only two.",'不，沒有。只有兩隻。'],
+    ['There are some apples on the kitchen table.','廚房桌上有一些蘋果。'],
+    ['Is there any milk in your cup?','你的杯子裡有任何牛奶嗎？'],
+    ['These lions are from Africa.','這些獅子來自非洲。'],
+    ['The lion is the king of animals.','獅子是萬獸之王。'],
+  ]},
+  { id:'d1', name:'對話 1', kind:'dialog', roles:['Zac','Yuki'], items:[
+    ['Zac','Look. There\'s a lion over there.','你看。那裡有一隻獅子。'],
+    ['Yuki','Wow. The king of animals.','哇。萬獸之王。'],
+    ['Zac','There are some elephants behind the lion.','有一些大象在獅子的後面。'],
+    ['Yuki','The baby elephants are so cute, and they are playing with their parents.','大象寶寶們好可愛喔，牠們正在和牠們的父母玩耍耶。'],
+    ['Zac','Parents? Not really. Father elephants are never in the herd with their family.','父母？不見得喔。大象爸爸從來不和家人群居在一起。'],
+    ['Yuki','That\'s new to me.','我是頭一次聽到這事。'],
+  ]},
+  { id:'d2', name:'對話 2', kind:'dialog', roles:['Yuki','Zac'], items:[
+    ['Yuki','Are there any tigers in Africa?','非洲有老虎嗎？'],
+    ['Zac','No, there aren\'t. Tigers are from Asia.','不，沒有。老虎來自亞洲。'],
+    ['Yuki','Good to know. Oh, look over there. There are many zebras.','很高興知道這件事。喔，你看那裡。有好多的斑馬喔。'],
+    ['Zac','They\'re my favorite animals. So beautiful, right?','牠們是我最喜愛的動物。很漂亮，對吧？'],
+    ['Yuki','Yeah. What\'s that on the zebra\'s back?','是呀。那個在斑馬背上的東西是什麼？'],
+    ['Zac','An oxpecker. Oxpeckers are a big help to zebras.','一隻牛椋鳥。牛椋鳥對斑馬幫助很大。'],
+    ['Yuki','You really are an animal expert to me.','對我來說，你真的是一名動物專家。'],
+  ]},
+  { id:'read', name:'閱讀', kind:'sent', items:[
+    ['In the animal world, some animals can help each other.','在動物世界裡，有些動物能夠互相幫助。'],
+    ['Here is one example, oxpeckers and zebras.','這裡有個例子——牛椋鳥和斑馬。'],
+    ["There are many bugs in the zebras' coat, and these bugs are bad for them.",'斑馬的毛皮裡有許多的蟲子，而這些蟲子對斑馬很不好。'],
+    ["Luckily, these bugs are the oxpeckers' food.",'幸運的是，這些蟲子是牛椋鳥的食物。'],
+    ['The oxpeckers can clean up the bugs for the zebras, and the zebras can provide food for the oxpeckers.','牛椋鳥可以幫忙斑馬清理蟲子，而斑馬可以提供食物給牛椋鳥。'],
+    ["Thanks to each other's help, the oxpeckers are full and happy, and the zebras are clean and healthy.",'多虧有彼此的幫忙，牛椋鳥是又飽足又開心，而斑馬則是又乾淨又健康。'],
+  ]},
+]};
+
+
+/* ================= 工具 ================= */
 const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const hasTTS = 'speechSynthesis' in window;
-const hasMic = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 
-/* ---------- support checks ---------- */
-function renderChecks() {
-  const items = [
-    [window.isSecureContext, '安全連線（https）', '需要用 https 網址開啟'],
-    [hasMic, '可以使用麥克風', '這個瀏覽器不能使用麥克風'],
-    [!!SR, '可以做語音辨識', '這個瀏覽器不支援語音辨識，iPad 請用 Safari（iPadOS 14.5 以上）'],
-    [hasTTS, '可以朗讀句子', '這個瀏覽器不支援朗讀'],
-  ];
-  $('checks').innerHTML = items.map(([ok, yes, no]) =>
-    `<li class="${ok ? 'ok' : 'bad'}">${ok ? '✓ ' + yes : '✗ ' + no}</li>`).join('');
-}
-renderChecks();
-
-/* ---------- 1. microphone meter ---------- */
-let audioCtx, micStream, rafId;
-$('micBtn').onclick = async () => {
-  if (micStream) { stopMic(); return; }
-  if (!hasMic) { $('micStatus').innerHTML = '<span class="bad">這個瀏覽器不能使用麥克風。</span>'; return; }
-  try {
-    micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const src = audioCtx.createMediaStreamSource(micStream);
-    const an = audioCtx.createAnalyser(); an.fftSize = 512; src.connect(an);
-    const buf = new Uint8Array(an.fftSize);
-    let peak = 0;
-    const tick = () => {
-      an.getByteTimeDomainData(buf);
-      let sum = 0; for (const v of buf) { const d = (v - 128) / 128; sum += d * d; }
-      const rms = Math.sqrt(sum / buf.length);
-      const pct = Math.min(100, rms * 400);
-      $('level').style.width = pct + '%';
-      if (pct > 15) peak++;
-      if (peak === 8) $('micStatus').innerHTML = '<span class="ok">✓ 有收到聲音，麥克風正常。</span>';
-      rafId = requestAnimationFrame(tick);
-    };
-    tick();
-    $('micBtn').textContent = '關閉麥克風';
-    $('micStatus').textContent = '麥克風已開啟，請說幾句話。';
-  } catch (e) {
-    micStream = null;
-    $('micStatus').innerHTML = '<span class="bad">沒辦法開麥克風：' +
-      (e.name === 'NotAllowedError' ? '權限被拒絕。到「設定 → Safari → 麥克風」改成「允許」或「詢問」，再重新整理頁面。' : e.message) + '</span>';
+// 辨識結果與目標比對前的正規化：縮寫展開、數字轉英文、同音字
+const CONTRACT = { "there's":'there is', "aren't":'are not', "isn't":'is not', "they're":'they are',
+  "what's":'what is', "that's":'that is', "it's":'it is', "i'm":'i am', "he's":'he is', "she's":'she is',
+  "you're":'you are', "we're":'we are', "don't":'do not', "can't":'can not', 'cannot':'can not' };
+const NUM = { '1':'one','2':'two','3':'three','4':'four','5':'five','6':'six','7':'seven','8':'eight','9':'nine','10':'ten' };
+const SAME = { bare:'bear', write:'right', rite:'right', sew:'so', sow:'so', sum:'some', no:'know',
+  heard:'herd', heared:'herd', too:'two', foxes:'fox', thanks:'thanks' };
+function words(s) {
+  s = String(s).toLowerCase().replace(/[’‘]/g, "'").replace(/—|-/g, ' ')
+       .replace(/\box\s+pecker/g, 'oxpecker').replace(/\bover\s*there\b/g, 'over there');
+  const out = [];
+  for (let w of s.replace(/[^a-z0-9' ]+/g, ' ').split(/\s+/)) {
+    if (!w) continue;
+    w = w.replace(/^'+|'+$/g, '');
+    if (CONTRACT[w]) { out.push(...CONTRACT[w].split(' ')); continue; }
+    if (NUM[w]) w = NUM[w];
+    out.push(w);
   }
-};
-function stopMic() {
-  cancelAnimationFrame(rafId);
-  micStream && micStream.getTracks().forEach(t => t.stop());
-  audioCtx && audioCtx.close();
-  micStream = audioCtx = null;
-  $('level').style.width = '0';
-  $('micBtn').textContent = '開啟麥克風';
+  return out;
 }
+const eq = (a, b, loose) => a === b || (SAME[b] && SAME[b] === a) || (SAME[a] && SAME[a] === b) ||
+  (loose && (a + 's' === b || b + 's' === a || a.replace(/'s$/, '') === b.replace(/'s$/, '')));
 
-/* ---------- 2. sentence ---------- */
-$('preset').onchange = e => { $('target').value = e.target.value; $('words').innerHTML = ''; };
-
-/* ---------- 3. text to speech ---------- */
-let voices = [];
-function loadVoices() {
-  voices = speechSynthesis.getVoices().filter(v => /^en[-_]/i.test(v.lang));
-  const pref = ['en-US', 'en-GB', 'en-AU'];
-  voices.sort((a, b) => (pref.indexOf(a.lang) + 1 || 9) - (pref.indexOf(b.lang) + 1 || 9));
-  $('voice').innerHTML = voices.map((v, i) => `<option value="${i}">${v.name}（${v.lang}）</option>`).join('')
-    || '<option>使用預設英文聲音</option>';
-}
-if (hasTTS) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
-function speak(rate) {
-  if (!hasTTS) { $('ttsStatus').innerHTML = '<span class="bad">這個瀏覽器不支援朗讀。</span>'; return; }
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance($('target').value.trim());
-  u.lang = 'en-US'; u.rate = rate;
-  const v = voices[+$('voice').value]; if (v) { u.voice = v; u.lang = v.lang; }
-  u.onstart = () => $('ttsStatus').textContent = '唸中…';
-  u.onend = () => $('ttsStatus').textContent = '';
-  u.onerror = e => $('ttsStatus').innerHTML = '<span class="bad">朗讀失敗：' + e.error + '。如果沒聲音，檢查 iPad 側邊靜音鍵和音量。</span>';
-  speechSynthesis.speak(u);
-}
-$('speakBtn').onclick = () => speak(0.95);
-$('slowBtn').onclick = () => speak(0.6);
-
-/* ---------- 4. speech recognition ---------- */
-let rec, listening = false;
-const norm = s => s.toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9' ]+/g, ' ').trim().split(/\s+/).filter(Boolean);
-
-function compare(target, heard) {
-  // word-level alignment (LCS) so extra / missing words don't shift everything
-  const t = norm(target), h = norm(heard);
+// 逐字對齊（LCS），回傳每個目標字是否唸到
+function align(target, heard, loose) {
+  const t = words(target), h = words(heard);
   const dp = Array.from({ length: t.length + 1 }, () => new Array(h.length + 1).fill(0));
   for (let i = t.length - 1; i >= 0; i--)
     for (let j = h.length - 1; j >= 0; j--)
-      dp[i][j] = t[i] === h[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+      dp[i][j] = eq(t[i], h[j], loose) ? dp[i+1][j+1] + 1 : Math.max(dp[i+1][j], dp[i][j+1]);
   const hit = new Array(t.length).fill(false);
   for (let i = 0, j = 0; i < t.length && j < h.length;) {
-    if (t[i] === h[j]) { hit[i] = true; i++; j++; }
-    else if (dp[i + 1][j] >= dp[i][j + 1]) i++; else j++;
+    if (eq(t[i], h[j], loose)) { hit[i] = true; i++; j++; }
+    else if (dp[i+1][j] >= dp[i][j+1]) i++; else j++;
   }
-  const words = target.trim().split(/\s+/);
-  $('words').innerHTML = words.map((w, i) =>
-    `<span class="${hit[i] ? 'hit' : 'miss'}">${w.replace(/</g, '&lt;')}</span>`).join('');
-  return t.length ? Math.round(hit.filter(Boolean).length / t.length * 100) : 0;
+  return { t, hit, score: t.length ? Math.round(hit.filter(Boolean).length / t.length * 100) : 0 };
+}
+// 把對齊結果畫回原句（保留標點與大小寫）
+function paint(text, hit) {
+  let k = 0;
+  return String(text).split(/(\s+)/).map(tok => {
+    if (/^\s+$/.test(tok)) return tok;
+    const n = words(tok).length;
+    if (!n) return esc(tok);
+    const ok = hit.slice(k, k + n).every(Boolean); k += n;
+    return `<span class="${ok ? 'hit' : 'miss'}">${esc(tok)}</span>`;
+  }).join('');
 }
 
-$('recBtn').onclick = () => {
-  if (!SR) { $('recStatus').innerHTML = '<span class="bad">這個瀏覽器不支援語音辨識。iPad 請用 Safari 開啟。</span>'; return; }
-  if (listening) { rec.stop(); return; }
-  if (hasTTS) speechSynthesis.cancel();
-  if (micStream) stopMic(); // free the mic for recognition on iPad
-  rec = new SR();
-  rec.lang = 'en-US'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
-  let finalText = '', conf = null;
-  $('heard').innerHTML = ''; $('words').innerHTML = ''; $('recStatus').textContent = '';
-  rec.onstart = () => { listening = true; $('recBtn').textContent = '■ 停止'; $('recBtn').classList.add('rec');
-                        $('recStatus').textContent = '請說…'; };
-  rec.onresult = e => {
-    let interim = '';
-    for (let i = e.resultIndex; i < e.results.length; i++) {
-      const r = e.results[i];
-      if (r.isFinal) { finalText += r[0].transcript; conf = r[0].confidence; } else interim += r[0].transcript;
-    }
-    $('heard').innerHTML = finalText.replace(/</g, '&lt;') + '<span class="interim">' + interim.replace(/</g, '&lt;') + '</span>';
-  };
-  rec.onerror = e => {
-    const msg = {
-      'not-allowed': '麥克風或語音辨識權限被拒絕。到「設定 → Safari → 麥克風」允許，並確認「設定 → Siri」裡的聽寫功能已開啟。',
-      'service-not-allowed': '語音辨識服務沒開。到「設定 → 一般 → 鍵盤」開啟「啟用聽寫」。',
-      'no-speech': '沒聽到聲音，再按一次試試，靠近一點說。',
-      'network': '網路有問題，語音辨識需要連網。',
-      'audio-capture': '抓不到麥克風。',
-    }[e.error] || ('辨識錯誤：' + e.error);
-    $('recStatus').innerHTML = '<span class="bad">' + msg + '</span>';
-  };
-  rec.onend = () => {
-    listening = false; $('recBtn').textContent = '🎤 開始說'; $('recBtn').classList.remove('rec');
-    const text = finalText.trim() || $('heard').textContent.trim();
-    if (!text) { if (!$('recStatus').textContent || $('recStatus').textContent === '請說…') $('recStatus').innerHTML = '<span class="warn">沒有辨識到內容，再試一次。</span>'; return; }
-    const score = compare($('target').value, text);
-    const cls = score >= 85 ? 'ok' : score >= 60 ? 'warn' : 'bad';
-    const word = score >= 85 ? '很好！' : score >= 60 ? '差一點，紅色的字再練練。' : '再聽一次示範，慢慢說。';
-    $('recStatus').innerHTML = `<span class="score ${cls}">${score}%</span>　${word}` +
-      (conf ? `<br><span class="note">辨識信心：${Math.round(conf * 100)}%（iPad 有時會顯示 0，可以忽略）</span>` : '');
-  };
-  try { rec.start(); } catch (e) { $('recStatus').innerHTML = '<span class="bad">' + e.message + '</span>'; }
+/* ================= 朗讀（和學習入口網用同樣的聲音挑法） ================= */
+let VOICE = null, VOICE2 = null;
+function pickVoices() {
+  try {
+    const vs = speechSynthesis.getVoices();
+    const us = vs.filter(v => /^en[-_]US/i.test(v.lang));
+    VOICE = us.find(v => /Samantha|Google US|Aaron|Nicky|Allison/.test(v.name)) || us[0] || vs.find(v => /^en/i.test(v.lang)) || null;
+    VOICE2 = vs.filter(v => /^en/i.test(v.lang) && v !== VOICE).find(v => /Aaron|Fred|Daniel|Alex|Tom|Nathan|Evan/.test(v.name))
+          || us.find(v => v !== VOICE) || null;
+  } catch (e) {}
+}
+if (hasTTS) { pickVoices(); speechSynthesis.onvoiceschanged = pickVoices; }
+function speak(text, { slow = false, alt = false } = {}) {
+  return new Promise(res => {
+    if (!hasTTS) return res(false);
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      const v = alt ? (VOICE2 || VOICE) : VOICE; if (v) { u.voice = v; u.lang = v.lang; }
+      if (alt && !VOICE2) u.pitch = 0.75;
+      u.rate = slow ? 0.6 : 0.88;
+      let done = false; const fin = ok => { if (!done) { done = true; res(ok); } };
+      u.onend = () => fin(true); u.onerror = () => fin(false);
+      speechSynthesis.speak(u);
+      setTimeout(() => fin(true), 1500 + text.length * 160); // iPad 偶爾不觸發 onend
+    } catch (e) { res(false); }
+  });
+}
+
+/* ================= 狀態 ================= */
+const UNIT_IDS = Object.keys(U).sort();
+const NAMES = { Zac:'查克', Yuki:'由紀', Jamie:'潔米', Cody:'寇弟', Kim:'小金', Mom:'媽媽', Dad:'爸爸' };
+let unitId = 'u6', unit = U.u6, set = unit.sets[0];
+let list = [], idx = 0, role = null, results = {}, auto = false, rec = null, listening = false;
+
+// 單元切換：記在網址的 #u3 / #u3-d1，不存在裝置上
+function readHash() {
+  const m = location.hash.match(/^#(u\d)(?:-(\w+))?/);
+  if (m && U[m[1]]) { unitId = m[1]; unit = U[unitId]; set = unit.sets.find(s => s.id === m[2]) || unit.sets[0]; }
+}
+function writeHash() { history.replaceState(null, '', '#' + unitId + '-' + set.id); }
+function renderUnits() {
+  $('units').innerHTML = UNIT_IDS.map(id =>
+    `<button class="tab" aria-selected="${id === unitId}" data-u="${id}">Unit ${id.slice(1)}</button>`).join('');
+  $('h1').textContent = `Unit ${unitId.slice(1)} 口說練習`;
+  $('sub').textContent = `${unit.title}（${unit.zh}）・翰林七上`;
+  document.title = `Unit ${unitId.slice(1)} 口說練習｜${unit.title}`;
+}
+$('units').onclick = e => {
+  const b = e.target.closest('[data-u]'); if (!b) return;
+  stopAll(); unitId = b.dataset.u; unit = U[unitId]; set = unit.sets[0]; role = null; startSet();
 };
+// 不是自己的台詞：依說話的人輪流用兩種聲音
+const altFor = it => set.kind === 'dialog' && !isMine(it) &&
+  ((set.roles || []).filter(r => r !== role).indexOf(it.who) % 2 === 0);
+
+function buildList(onlyIds) {
+  list = set.items.map((it, i) => set.kind === 'dialog'
+    ? { id: i, who: it[0], en: it[1], zh: it[2] }
+    : { id: i, en: it[0], zh: it[1] });
+  if (onlyIds) list = list.filter(x => onlyIds.includes(x.id));
+}
+const isMine = it => set.kind !== 'dialog' || it.who === role;
+
+function renderTabs() {
+  $('tabs').innerHTML = unit.sets.map(s =>
+    `<button class="tab" role="tab" aria-selected="${s === set}" data-id="${s.id}">${s.name}</button>`).join('');
+}
+$('tabs').onclick = e => {
+  const b = e.target.closest('.tab'); if (!b) return;
+  stopAll(); set = unit.sets.find(s => s.id === b.dataset.id); role = null; startSet();
+};
+
+function startSet(onlyIds) {
+  buildList(onlyIds); idx = 0; results = {};
+  renderUnits(); renderTabs(); writeHash();
+  if (set.kind === 'dialog') $('roles').innerHTML = (set.roles || []).map(r =>
+    `<button class="b ghost" data-role="${r}">我當 ${r}${NAMES[r] ? '（' + NAMES[r] + '）' : ''}</button>`).join('');
+  $('summary').hidden = true; $('practice').hidden = false;
+  $('setName').textContent = set.name + (onlyIds ? '・再練' : '');
+  $('roleBox').hidden = !(set.kind === 'dialog' && !role);
+  $('script').hidden = set.kind !== 'dialog';
+  if (set.kind === 'dialog' && !role) { $('counter').textContent = list.length + ' 句'; $('prog').style.width = '0'; $('heard').innerHTML = ''; $('result').innerHTML = ''; $('who').textContent = ''; $('en').textContent = ''; $('zh').textContent = ''; setButtons(false); renderScript(); return; }
+  setButtons(true); show();
+}
+$('roleBox').onclick = e => {
+  const b = e.target.closest('[data-role]'); if (!b) return;
+  role = b.dataset.role; $('roleBox').hidden = true; setButtons(true); show();
+};
+function setButtons(on) { ['listenBtn','slowBtn','recBtn','prevBtn','nextBtn','autoBtn'].forEach(id => $(id).disabled = !on); }
+
+function show() {
+  const it = list[idx];
+  $('counter').textContent = `${idx + 1} / ${list.length}`;
+  $('prog').style.width = (idx / list.length * 100) + '%';
+  $('who').textContent = set.kind === 'dialog' ? (isMine(it) ? `換你（${it.who}）說：` : `${it.who} 說：（iPad 唸）`) : '';
+  const r = results[it.id];
+  const hideEn = $('hideEn').checked && isMine(it) && !r;
+  $('en').className = 'en' + (it.en.length > 60 ? ' small' : '');
+  $('en').innerHTML = hideEn ? '<span style="color:var(--muted)">（英文先蓋住，聽完試著說說看）</span>'
+                             : (r ? paint(it.en, r.hit) : esc(it.en));
+  $('zh').textContent = it.zh; $('zh').className = 'zh' + ($('showZh').checked ? '' : ' hidden');
+  $('heard').innerHTML = r ? esc(r.heard) : '';
+  $('result').innerHTML = r ? verdict(r.score) : '';
+  $('recBtn').disabled = !isMine(it);
+  $('prevBtn').disabled = idx === 0;
+  $('nextBtn').textContent = idx === list.length - 1 ? '看成績 ▶' : '下一個 ▶';
+  renderScript();
+}
+function verdict(s) {
+  const cls = s >= 85 ? 'ok' : s >= 60 ? 'warn' : 'bad';
+  const msg = s >= 85 ? '很好！' : s >= 60 ? '差一點，紅色的字再練一次。' : '先按「聽」再跟著唸，慢慢說。';
+  return `<span class="score ${cls}">${s}%</span>${msg}`;
+}
+function renderScript() {
+  if (set.kind !== 'dialog') return;
+  $('script').innerHTML = list.map((it, i) => {
+    const r = results[it.id];
+    return `<li class="${it.who === role ? 'me' : ''} ${i === idx && role ? 'now' : ''}"><b>${it.who}</b><span>${esc(it.en)}</span>` +
+      (r ? `<span class="s ${r.score >= 85 ? 'ok' : r.score >= 60 ? 'warn' : 'bad'}">${r.score}%</span>` : '') + '</li>';
+  }).join('');
+}
+$('showZh').onchange = show; $('hideEn').onchange = show;
+
+/* ================= 聽、說 ================= */
+const cur = () => list[idx];
+$('listenBtn').onclick = () => speak(cur().en, { alt: altFor(cur()) });
+$('slowBtn').onclick = () => speak(cur().en, { slow: true, alt: altFor(cur()) });
+
+function listen() {
+  return new Promise(resolve => {
+    if (!SR) { $('result').innerHTML = '<span class="bad">這個瀏覽器不支援語音辨識，iPad 請用 Safari 開啟。</span>'; return resolve(null); }
+    if (hasTTS) speechSynthesis.cancel();
+    const it = cur();
+    rec = new SR(); rec.lang = 'en-US'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+    let finalText = '', interim = '', err = null;
+    $('heard').innerHTML = ''; $('result').innerHTML = '<span class="who">請說…</span>';
+    rec.onstart = () => { listening = true; $('recBtn').textContent = '■ 說完了'; $('recBtn').classList.add('rec'); };
+    rec.onresult = e => {
+      interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const r = e.results[i]; if (r.isFinal) finalText += r[0].transcript; else interim += r[0].transcript;
+      }
+      $('heard').innerHTML = esc(finalText) + '<span class="interim">' + esc(interim) + '</span>';
+    };
+    rec.onerror = e => { err = e.error; };
+    rec.onend = () => {
+      listening = false; rec = null; $('recBtn').textContent = '🎤 換我說'; $('recBtn').classList.remove('rec');
+      const heard = (finalText || interim).trim();
+      if (!heard) {
+        const msg = { 'not-allowed':'麥克風或語音辨識沒有權限。到「設定 → Safari → 麥克風」允許。',
+          'service-not-allowed':'語音辨識沒開。到「設定 → 一般 → 鍵盤」開啟「啟用聽寫」。',
+          'network':'網路有問題，語音辨識需要連網。', 'audio-capture':'抓不到麥克風。' }[err]
+          || '沒聽到聲音，再按一次「換我說」，靠近一點說。';
+        $('result').innerHTML = `<span class="warn">${msg}</span>`;
+        return resolve(err === 'not-allowed' || err === 'service-not-allowed' ? 'blocked' : null);
+      }
+      const a = align(it.en, heard, set.kind === 'word');
+      const r = { ...a, heard, en: it.en, zh: it.zh };
+      const prev = results[it.id]; if (!prev || r.score >= prev.score) results[it.id] = r;
+      show();
+      $('heard').innerHTML = esc(heard); $('result').innerHTML = verdict(r.score);
+      $('en').innerHTML = paint(it.en, r.hit);
+      resolve(r);
+    };
+    try { rec.start(); } catch (e) { rec = null; $('result').innerHTML = '<span class="bad">' + esc(e.message) + '</span>'; resolve(null); }
+  });
+}
+$('recBtn').onclick = () => { if (listening) { rec && rec.stop(); return; } stopAuto(); listen(); };
+
+function go(d) {
+  stopAll();
+  if (idx + d >= list.length) return showSummary();
+  idx = Math.max(0, idx + d); show();
+}
+$('prevBtn').onclick = () => go(-1);
+$('nextBtn').onclick = () => go(1);
+
+/* ================= 自動跟讀 ================= */
+const wait = ms => new Promise(r => setTimeout(r, ms));
+$('autoBtn').onclick = async () => {
+  if (auto) { stopAll(); return; }
+  auto = true; $('autoBtn').textContent = '■ 停止自動跟讀';
+  while (auto && idx < list.length) {
+    const it = cur(); show();
+    const alt = altFor(it);
+    await speak(it.en, { alt });
+    if (!auto) break;
+    if (isMine(it)) {
+      await wait(350);
+      if (!auto) break;
+      const r = await listen();
+      if (!auto) break;
+      if (r === 'blocked' || r === null) { stopAuto(); $('result').innerHTML += '<br><span class="who">自動跟讀先停下來了。按「換我說」自己說，或再按一次自動跟讀。</span>'; break; }
+      await wait(r.score >= 85 ? 900 : 1800);
+    } else await wait(400);
+    if (!auto) break;
+    if (idx === list.length - 1) { stopAuto(); showSummary(); break; }
+    idx++;
+  }
+  stopAuto();
+};
+function stopAuto() { auto = false; $('autoBtn').textContent = '▶ 自動跟讀（聽 → 說 → 下一個）'; }
+function stopAll() { stopAuto(); if (hasTTS) speechSynthesis.cancel(); if (rec) { try { rec.abort(); } catch (e) {} } }
+
+/* ================= 成績 ================= */
+function showSummary() {
+  stopAll();
+  const mine = list.filter(isMine);
+  const done = mine.filter(it => results[it.id]);
+  const avg = done.length ? Math.round(done.reduce((s, it) => s + results[it.id].score, 0) / done.length) : 0;
+  const low = mine.filter(it => !results[it.id] || results[it.id].score < 85);
+  $('prog').style.width = '100%';
+  $('sumHead').innerHTML = `${set.name}：說了 ${done.length} / ${mine.length} 個，平均 <b>${avg}%</b>` +
+    (low.length ? `，有 ${low.length} 個還要再練。` : '，全部過關！🎉');
+  $('sumTable').innerHTML = mine.map(it => {
+    const r = results[it.id]; const s = r ? r.score : null;
+    const cls = s === null ? 'who' : s >= 85 ? 'ok' : s >= 60 ? 'warn' : 'bad';
+    return `<tr><td>${r ? paint(it.en, r.hit) : esc(it.en)}<div class="who">${esc(it.zh)}</div></td>` +
+      `<td class="${cls}">${s === null ? '沒說' : s + '%'}</td></tr>`;
+  }).join('');
+  $('retryBtn').hidden = !low.length;
+  $('retryBtn').onclick = () => {
+    const ids = low.map(it => it.id);
+    // 對話再練時保留對方的台詞，才接得上
+    if (set.kind === 'dialog') startSet(set.items.map((_, i) => i).filter(i => ids.includes(i) || set.items[i][0] !== role));
+    else startSet(ids);
+  };
+  $('summary').hidden = false;
+  $('summary').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+$('againBtn').onclick = () => startSet();
+
+/* ================= 支援檢查 ================= */
+$('checks').innerHTML = [
+  [window.isSecureContext, '安全連線（https）'],
+  [!!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia), '可以使用麥克風'],
+  [!!SR, '可以做語音辨識'],
+  [hasTTS, '可以朗讀'],
+].map(([ok, t]) => `<li class="${ok ? 'ok' : 'bad'}">${ok ? '✓' : '✗'} ${t}</li>`).join('');
+
+readHash();
+startSet();
 </script>
 </body>
 </html>
